@@ -2,11 +2,13 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Magic App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Visual Pro</title>
     <style>
         :root {
-            --bg-color: #000;
+            --accent-color: #007AFF;
         }
 
         body, html {
@@ -14,12 +16,15 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            background-color: var(--bg-color);
+            background-color: #000;
             overflow: hidden;
-            font-family: sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            /* Empêche la sélection et les menus contextuels */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
 
-        /* Conteneur de l'image avec zoom */
         #viewport {
             width: 100vw;
             height: 100vh;
@@ -34,98 +39,123 @@
             max-height: 100%;
             object-fit: contain;
             transition: transform 0.1s ease-out;
-            user-select: none;
-            -webkit-user-drag: none;
+            pointer-events: none; /* Empêche l'interaction directe avec l'image */
         }
 
-        /* Zones invisibles de déclenchement */
+        /* Zones de contrôle invisibles */
         .trigger {
             position: fixed;
             z-index: 100;
-            /* background: rgba(255, 0, 0, 0.2); / * Décommenter pour voir les zones pendant les tests */
+            /* background: rgba(255,255,255,0.1); / * Pour test uniquement */
         }
 
-        #menu-trigger {
-            top: 0;
-            left: 0;
-            width: 80px;
-            height: 80px;
+        #menu-trigger { top: 0; left: 0; width: 25%; height: 20%; }
+        #reset-trigger { top: 0; right: 0; width: 25%; height: 20%; }
+        #change-trigger { bottom: 0; right: 0; width: 40%; height: 30%; }
+
+        /* Menu Élégant */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            z-index: 999;
         }
 
-        #change-trigger {
-            bottom: 0;
-            right: 0;
-            width: 100px;
-            height: 100px;
-        }
-
-        /* Menu de configuration */
         #menu {
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
+            width: 80%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 24px;
             z-index: 1000;
             display: none;
             flex-direction: column;
-            gap: 10px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            text-align: center;
         }
 
-        #menu h2 { margin-top: 0; }
+        h2 { margin-bottom: 25px; color: #333; font-weight: 600; }
 
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
+        .file-input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        input[type="file"] {
             width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: none;
-            z-index: 999;
+            font-size: 14px;
         }
+
+        #start-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        #start-btn:active { transform: scale(0.96); }
+
+        .hint { font-size: 12px; color: #999; margin-top: 20px; line-height: 1.4; }
     </style>
 </head>
 <body>
 
     <div id="viewport">
-        <img id="main-image" src="" alt="Chargez une image">
+        <img id="main-image" src="" alt="">
     </div>
 
     <div id="menu-trigger" class="trigger"></div>
+    <div id="reset-trigger" class="trigger"></div>
     <div id="change-trigger" class="trigger"></div>
 
     <div id="overlay" class="overlay"></div>
     <div id="menu">
-        <h2>Configuration</h2>
-        <label>Image 1 (Initiale) :</label>
-        <input type="file" id="img1-input" accept="image/*">
-        <br>
-        <label>Image 2 (Finale) :</label>
-        <input type="file" id="img2-input" accept="image/*">
-        <br>
-        <button onclick="closeMenu()">Commencer le tour</button>
-        <p style="font-size: 0.8em; color: #666;">Triple-clic en haut à gauche pour revenir ici.</p>
+        <h2>Magic Setup</h2>
+        <div class="file-input-group">
+            <label>PHOTO 1 (INITIALE)</label>
+            <input type="file" id="img1-input" accept="image/*">
+        </div>
+        <div class="file-input-group">
+            <label>PHOTO 2 (APRÈS EFFET)</label>
+            <input type="file" id="img2-input" accept="image/*">
+        </div>
+        <button id="start-btn" onclick="closeMenu()">Commencer le tour</button>
+        <div class="hint">
+            • 3 clics en haut à gauche : Menu<br>
+            • 2 clics en haut à droite : Reset Photo 1<br>
+            • Maintenir bas-droite et lâcher : SWITCH
+        </div>
     </div>
 
     <script>
         const mainImage = document.getElementById('main-image');
         const menu = document.getElementById('menu');
         const overlay = document.getElementById('overlay');
-        const changeTrigger = document.getElementById('change-trigger');
-        const menuTrigger = document.getElementById('menu-trigger');
-
+        
         let image1Data = "";
         let image2Data = "";
-        
-        // Gestion du Zoom (Pinch and Pan simplifié)
-        let scale = 1;
-        let lastScale = 1;
 
-        // --- GESTION DES IMAGES ---
+        // Préchargement des images
         function handleFile(input, target) {
             const file = input.files[0];
             if (file) {
@@ -145,23 +175,36 @@
         document.getElementById('img1-input').onchange = (e) => handleFile(e.target, 1);
         document.getElementById('img2-input').onchange = (e) => handleFile(e.target, 2);
 
-        // --- LOGIQUE DU TOUR (SECRET) ---
-        // Remplacement au relâchement (Long press)
-        changeTrigger.addEventListener('touchend', () => {
-            if (image2Data) {
-                mainImage.src = image2Data;
-            }
+        // LOGIQUE SECRÈTE
+        
+        // 1. SWITCH (Long press sur bas-droite)
+        const changeTrigger = document.getElementById('change-trigger');
+        changeTrigger.addEventListener('touchend', (e) => {
+            if (image2Data) mainImage.src = image2Data;
         });
 
-        // Triple clic en haut à gauche pour le menu
-        let clickCount = 0;
-        menuTrigger.addEventListener('click', () => {
-            clickCount++;
-            if (clickCount === 3) {
-                openMenu();
-                clickCount = 0;
+        // 2. RESET (Double clic haut-droite)
+        const resetTrigger = document.getElementById('reset-trigger');
+        let resetClicks = 0;
+        resetTrigger.addEventListener('touchstart', (e) => {
+            resetClicks++;
+            if (resetClicks === 2) {
+                if (image1Data) mainImage.src = image1Data;
+                resetClicks = 0;
             }
-            setTimeout(() => { clickCount = 0; }, 500);
+            setTimeout(() => { resetClicks = 0; }, 400);
+        });
+
+        // 3. MENU (Triple clic haut-gauche)
+        const menuTrigger = document.getElementById('menu-trigger');
+        let menuClicks = 0;
+        menuTrigger.addEventListener('touchstart', (e) => {
+            menuClicks++;
+            if (menuClicks === 3) {
+                openMenu();
+                menuClicks = 0;
+            }
+            setTimeout(() => { menuClicks = 0; }, 500);
         });
 
         function openMenu() {
@@ -174,33 +217,22 @@
             overlay.style.display = 'none';
         }
 
-        // --- ZOOM BASIQUE POUR MOBILE ---
-        let initialDist = -1;
-
+        // ZOOM (Pinch to zoom)
+        let scale = 1, lastScale = 1, initialDist = -1;
         window.addEventListener('touchmove', (e) => {
             if (e.touches.length === 2) {
-                let dist = Math.hypot(
-                    e.touches[0].pageX - e.touches[1].pageX,
-                    e.touches[0].pageY - e.touches[1].pageY
-                );
-
-                if (initialDist < 0) {
-                    initialDist = dist;
-                } else {
+                let dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+                if (initialDist < 0) initialDist = dist;
+                else {
                     scale = lastScale * (dist / initialDist);
                     mainImage.style.transform = `scale(${scale})`;
                 }
             }
         });
-
         window.addEventListener('touchend', (e) => {
-            if (e.touches.length < 2) {
-                initialDist = -1;
-                lastScale = scale;
-            }
+            if (e.touches.length < 2) { initialDist = -1; lastScale = scale; }
         });
 
-        // Afficher le menu au démarrage
         openMenu();
     </script>
 </body>
